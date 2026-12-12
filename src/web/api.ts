@@ -1,4 +1,4 @@
-import type { Expense, Page, User } from '../shared/types'
+import type { Expense, Page, Role, User } from '../shared/types'
 
 export class ApiError extends Error {
   constructor(
@@ -37,6 +37,19 @@ export const login = (username: string, password: string) =>
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ username, password })
+  })
+
+export const register = (input: {
+  username: string
+  name: string
+  password: string
+  role: Role
+  inviteCode?: string
+}) =>
+  call<User>('/api/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input)
   })
 
 export const logout = () => call<void>('/api/logout', { method: 'POST' })

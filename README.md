@@ -21,14 +21,24 @@ API itself listens on port `3001`.
 Opening the API root (`http://localhost:3001/`) redirects to its endpoint documentation. The
 frontend is served separately by Vite on port `5173`.
 
-The initial mock credential is:
+In development, the first startup seeds this manager account if it is not already in the
+database:
 
 - Username: `max`
 - Password: `1234`
 
-The login is checked by the API. It creates an HTTP-only session cookie, and the expense API
-uses the session's user to enforce its existing permissions. This is demo authentication only;
-the credential is intentionally fixed and must not be used for a real deployment.
+The frontend supports both sign-in and registration. New accounts can select employee, manager,
+or finance roles. Employee registration is open; manager and finance registration require
+`PRIVILEGED_REGISTRATION_CODE` in `.env`. Registration signs the new account in automatically.
+Use a private invite code and share it only with trusted users.
+
+The API hashes account passwords with scrypt and stores account records in SQLite at
+`USER_DATABASE_PATH` (default `./data/users.sqlite`). The `max` / `1234` seed is development-only
+and is disabled when `NODE_ENV=production`. Express sessions are still in memory, so a server
+restart signs users out. In production, set a strong `SESSION_SECRET`.
+
+The Express authentication middleware protects all `/api` endpoints except login and
+registration. Expense authorization rules are still enforced separately by the server.
 
 ### CORS and Codespaces
 
@@ -55,7 +65,8 @@ All endpoints are documented interactively in Swagger UI at `/docs/`.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/login` | Validate the mock manager credential and set a session cookie |
+| `POST` | `/api/login` | Validate an account and set a session cookie |
+| `POST` | `/api/register` | Register an account and sign it in |
 | `POST` | `/api/logout` | Destroy the current session |
 | `GET` | `/api/me` | Return the signed-in user |
 | `GET` | `/api/expenses?cursor=` | Return up to 25 visible expenses, newest first |
@@ -71,10 +82,13 @@ Expected API failures use JSON objects with an `error` message. The expense list
 | --- | --- |
 | `src/shared/types.ts` | API types shared by the frontend and server |
 | `src/server/app.ts` | Express app, CORS, session setup, login/logout, and API wiring |
+| `src/server/auth.ts` | Session-backed authentication middleware |
+| `src/server/accounts.ts` | SQLite-backed account storage |
+| `src/server/passwords.ts` | Password hashing and verification |
 | `src/server/openapi.ts` | OpenAPI endpoint definitions and schemas |
 | `src/server/handlers.ts` | HTTP-independent API routing and response handling |
 | `src/server/expenses.ts` | Expense visibility, permissions, pagination, and status rules |
-| `src/server/store.ts` | In-memory users, expenses, and local seed data |
+| `src/server/store.ts` | In-memory expenses and local seed data |
 | `src/web/api.ts` | Frontend HTTP client; includes credentials for session cookies |
 | `src/web/App.tsx` | Session check and login/expense-page routing |
 | `src/web/ExpensesPage.tsx` | Expense list and manager actions |
@@ -89,7 +103,6 @@ npm run typecheck
 npm run build
 ```
 
-This first version intentionally uses in-memory expenses and Express's in-memory session store;
-data and sessions are lost when the server restarts. The payout ledger is not yet exposed as an
-API or connected to a bank. Replace the mock credential, session setup, and storage before
-production use.
+Expenses and Express sessions remain in memory and are lost when the server restarts. Account
+records persist in SQLite. The payout ledger is not exposed as an API or connected to a bank.
+Review session storage, CORS, and deployment settings before production use.

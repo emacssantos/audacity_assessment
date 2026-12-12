@@ -30,26 +30,32 @@
 
 ## Mock authentication and permissions
 
-- Use the temporary manager credential `max` / `1234`.
-- Validate the mock login on the server, create an HTTP-only `expense.sid` session cookie, and
-  derive the API user from that session rather than trusting a user ID supplied by the browser.
+- The development-only seeded manager credential is `max` / `1234`; production disables this
+  seed.
+- Store account passwords as scrypt hashes in SQLite at `USER_DATABASE_PATH`.
+- Use an Express session authentication middleware to protect API routes; only login and
+  registration are public. Derive the API user from the session rather than trusting a browser
+  supplied user ID.
+- Permit open employee registration. Role selection is available, but manager and finance
+  registration require `PRIVILEGED_REGISTRATION_CODE`, compared in constant time.
+- Registration signs the account in immediately. Usernames are normalized and unique, passwords
+  must be 8-128 characters, and the display name is limited to 80 characters.
 - Use an eight-hour, in-memory Express session for this experiment. Sessions disappear when
   the server restarts.
-- Only the seeded manager can log in with the mock credential. Preserve the existing domain
-  rules: employees cannot decide expenses, managers and finance can decide, and nobody can
-  decide their own expense. The API remains authoritative; hiding buttons is only UI behavior.
-- Treat the credential and session setup as a mock, not production authentication. A later
-  phase should extract/implement the intended reusable authentication middleware and replace
-  the hardcoded credential.
+- Preserve the existing domain rules: employees cannot decide expenses, managers and finance
+  can decide, and nobody can decide their own expense. The API remains authoritative; hiding
+  buttons is only UI behavior.
+- `SESSION_SECRET` is required in production. The development server generates a temporary
+  secret if none is configured.
 
 ## Data and scope
 
-- Keep the current seeded `Store` in memory for the initial version. Expense changes and payouts
-  are not durable across restarts.
+- Keep expense state in the seeded in-memory `Store` for now; expense changes and payouts are
+  not durable across restarts. Account records are persisted separately in SQLite.
 - Do not imply that payout execution is implemented: the payout ledger is not exposed as an API
   and is not connected to a bank.
-- Expense submission, durable persistence, production authentication, and payout safeguards
-  remain follow-up work.
+- Expense submission, persistent expense/payout state, production session storage, and payout
+  safeguards remain follow-up work.
 
 ## Local workflow and validation
 

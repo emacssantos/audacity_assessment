@@ -55,7 +55,7 @@ export const openApiDocument = {
     title: 'Expense Reimbursements API',
     version: '1.0.0',
     description:
-      'Mock expense API. Sign in with username `max` and password `1234` to use manager endpoints.'
+      'Expense API. Development runs seed the manager account `max` / `1234`. Registration can create employees; manager and finance roles require the configured invite code.'
   },
   servers: [{ url: '/', description: 'Current server origin' }],
   components: {
@@ -85,7 +85,7 @@ export const openApiDocument = {
     '/api/login': {
       post: {
         tags: ['Authentication'],
-        summary: 'Sign in with the mock manager credential',
+        summary: 'Sign in with an account',
         requestBody: {
           required: true,
           content: {
@@ -113,6 +113,46 @@ export const openApiDocument = {
           },
           400: errorResponse,
           401: { ...errorResponse, description: 'Invalid username or password' }
+        }
+      }
+    },
+    '/api/register': {
+      post: {
+        tags: ['Authentication'],
+        summary: 'Register an account and sign in',
+        description:
+          'New users choose a role. Employee registration is open; manager and finance registration require the configured privileged-registration invite code.',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['username', 'name', 'password', 'role'],
+                properties: {
+                  username: { type: 'string', minLength: 3, maxLength: 32, example: 'jane_doe' },
+                  name: { type: 'string', minLength: 1, maxLength: 80, example: 'Jane Doe' },
+                  password: { type: 'string', minLength: 8, maxLength: 128, format: 'password' },
+                  role: { type: 'string', enum: ['employee', 'manager', 'finance'] },
+                  inviteCode: { type: 'string', format: 'password' }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          201: {
+            description: 'Account created and signed in; sets the session cookie',
+            headers: { 'Set-Cookie': { schema: { type: 'string' } } },
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/User' }
+              }
+            }
+          },
+          400: errorResponse,
+          403: { ...errorResponse, description: 'Privileged role requires a valid invite code' },
+          409: { ...errorResponse, description: 'Username is already registered' }
         }
       }
     },

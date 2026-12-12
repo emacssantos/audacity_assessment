@@ -25,7 +25,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -149,7 +150,8 @@ h1 {
     font-weight: 650;
   }
 
-  input {
+  input,
+  select {
     width: 100%;
     min-height: 2.8rem;
     padding: 0.65rem 0.75rem;
@@ -158,6 +160,26 @@ h1 {
     border: 1px solid #cfd5df;
     border-radius: 0.55rem;
   }
+}
+
+.auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1.25rem 0 0;
+  color: $muted;
+  font-size: 0.9rem;
+}
+
+.button-link {
+  padding: 0.2rem;
+  color: $primary;
+  background: transparent;
+  border: 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .expenses-page {
