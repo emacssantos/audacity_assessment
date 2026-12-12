@@ -65,65 +65,73 @@ export function ExpensesPage({ initialUser, onLogout }: ExpensesPageProps) {
   const decides = me.role !== 'employee'
 
   return (
-    <main>
-      <header>
+    <main className="expenses-page">
+      <header className="page-header">
         <h1>Expenses</h1>
         {onLogout && (
-          <button type="button" onClick={() => void onLogout()}>
+          <button className="button button--quiet" type="button" onClick={() => void onLogout()}>
             Sign out
           </button>
         )}
       </header>
       {error && <p role="alert">{error}</p>}
-      <table>
-        <thead>
-          <tr>
-            <th>Submitted</th>
-            <th>Who</th>
-            <th>What</th>
-            <th>Amount</th>
-            <th>Status</th>
-            {decides && <th>Actions</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {expenses.map((expense) => (
-            <tr key={expense.id}>
-              <td>{formatDate(expense.submittedAt)}</td>
-              <td>{expense.ownerName}</td>
-              <td>{expense.description}</td>
-              <td>{formatMoney(expense.amountCents, expense.currency)}</td>
-              <td>{STATUS_LABELS[expense.status]}</td>
-              {decides && (
-                <td>
-                  {expense.status === 'submitted' && expense.ownerId !== me.id && (
-                    <>
-                      <button
-                        type="button"
-                        aria-label={`Approve ${expense.description}`}
-                        disabled={busy === expense.id}
-                        onClick={() => act(expense.id, approveExpense)}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Reject ${expense.description}`}
-                        disabled={busy === expense.id}
-                        onClick={() => act(expense.id, rejectExpense)}
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-                </td>
-              )}
+      <div className="table-scroll">
+        <table className="expense-table">
+          <thead>
+            <tr>
+              <th>Submitted</th>
+              <th>Who</th>
+              <th>What</th>
+              <th>Amount</th>
+              <th>Status</th>
+              {decides && <th>Actions</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {expenses.map((expense) => (
+              <tr key={expense.id}>
+                <td>{formatDate(expense.submittedAt)}</td>
+                <td>{expense.ownerName}</td>
+                <td>{expense.description}</td>
+                <td>{formatMoney(expense.amountCents, expense.currency)}</td>
+                <td className={`status status--${expense.status}`}>
+                  {STATUS_LABELS[expense.status]}
+                </td>
+                {decides && (
+                  <td>
+                    <div className="expense-actions">
+                      {expense.status === 'submitted' && expense.ownerId !== me.id && (
+                        <>
+                          <button
+                            className="button button--small button--approve"
+                            type="button"
+                            aria-label={`Approve ${expense.description}`}
+                            disabled={busy === expense.id}
+                            onClick={() => act(expense.id, approveExpense)}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            className="button button--small button--reject"
+                            type="button"
+                            aria-label={`Reject ${expense.description}`}
+                            disabled={busy === expense.id}
+                            onClick={() => act(expense.id, rejectExpense)}
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {nextCursor && (
-        <button type="button" onClick={loadMore}>
+        <button className="button button--primary load-more" type="button" onClick={loadMore}>
           Load more
         </button>
       )}

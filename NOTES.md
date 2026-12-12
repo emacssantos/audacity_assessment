@@ -21,6 +21,13 @@
   by default and exact additional origins from `CORS_ALLOWED_ORIGINS`; do not use a wildcard.
 - Keep the API port private in Codespaces when the frontend proxy is used.
 
+## Frontend layout
+
+- Keep the app's shared styles in `src/web/styles.scss` using Sass, without adding a UI
+  framework.
+- Use a responsive login card, a contained expense table with horizontal scrolling on narrow
+  screens, and clear role/action/status styling.
+
 ## Mock authentication and permissions
 
 - Use the temporary manager credential `max` / `1234`.

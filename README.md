@@ -78,6 +78,7 @@ Expected API failures use JSON objects with an `error` message. The expense list
 | `src/web/api.ts` | Frontend HTTP client; includes credentials for session cookies |
 | `src/web/App.tsx` | Session check and login/expense-page routing |
 | `src/web/ExpensesPage.tsx` | Expense list and manager actions |
+| `src/web/styles.scss` | Shared responsive SCSS layout |
 | `src/test-server.ts` | Connects frontend tests to the real handler |
 
 ## Checks
