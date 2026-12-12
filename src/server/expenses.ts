@@ -21,7 +21,7 @@ export function moveTo(expense: StoredExpense, status: ExpenseStatus) {
 
 export function requireUser(store: Store, userId: string | undefined): User {
   const user = userId ? store.users.get(userId) : undefined
-  if (!user) throw new HttpError(403, 'Sign in first')
+  if (!user) throw new HttpError(401, 'Sign in first')
   return user
 }
 

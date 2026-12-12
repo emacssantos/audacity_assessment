@@ -7,12 +7,13 @@ import type { Store } from './server/store'
 export function installTestServer(store: Store, userId: string, now = () => new Date('2026-11-10T12:00:00Z')) {
   const handle = createHandler(store, now)
   const requests: { method: string; url: string }[] = []
-  vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const method = init.method ?? 'GET'
-    requests.push({ method, url: input })
+    const url = input instanceof Request ? input.url : String(input)
+    requests.push({ method, url })
     const response = handle({
       method,
-      url: input,
+      url,
       userId,
       body: init.body ? JSON.parse(String(init.body)) : undefined
     })

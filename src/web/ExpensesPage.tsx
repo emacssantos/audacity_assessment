@@ -10,9 +10,14 @@ const STATUS_LABELS: Record<Expense['status'], string> = {
   reimbursed: 'Reimbursed'
 }
 
+type ExpensesPageProps = {
+  initialUser?: User
+  onLogout?: () => void
+}
+
 // The expenses the user can see, newest first, with "Load more" for the next page. Managers
 // and finance approve or reject submitted ones from here.
-export function ExpensesPage() {
+export function ExpensesPage({ initialUser, onLogout }: ExpensesPageProps) {
   const [me, setMe] = useState<User | null>(null)
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
@@ -20,7 +25,9 @@ export function ExpensesPage() {
   const [busy, setBusy] = useState<string | null>(null)
 
   useEffect(() => {
-    Promise.all([getMe(), listExpenses(null)])
+    const pageRequest = listExpenses(null)
+    const userRequest = initialUser ? Promise.resolve(initialUser) : getMe()
+    Promise.all([userRequest, pageRequest])
       .then(([user, page]) => {
         setMe(user)
         setExpenses(page.items)
@@ -59,7 +66,14 @@ export function ExpensesPage() {
 
   return (
     <main>
-      <h1>Expenses</h1>
+      <header>
+        <h1>Expenses</h1>
+        {onLogout && (
+          <button type="button" onClick={() => void onLogout()}>
+            Sign out
+          </button>
+        )}
+      </header>
       {error && <p role="alert">{error}</p>}
       <table>
         <thead>

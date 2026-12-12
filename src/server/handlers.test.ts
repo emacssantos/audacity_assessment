@@ -54,7 +54,7 @@ describe('GET /api/expenses', () => {
 
   it('refuses anyone signed out', () => {
     const { handle } = setup()
-    expect(handle({ method: 'GET', url: '/api/expenses' }).status).toBe(403)
+    expect(handle({ method: 'GET', url: '/api/expenses' }).status).toBe(401)
   })
 })
 
